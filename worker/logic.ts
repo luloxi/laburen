@@ -14,7 +14,9 @@ function trigger(v: unknown, depth = 0): Trigger | null {
   const t = v as Record<string, unknown>;
   const type = str(t.type, 40);
   if (!type) return null;
-  if (type === "cron") return { type, schedule: str(t.schedule, 80) };
+  const label = str(t.label, 160) || undefined;
+  if (type === "cron") return { type, schedule: str(t.schedule, 80), label, tz: str(t.tz, 60) || undefined };
+  if (type === "webhook" || type === "other") return { type, label };
   if (type === "group") return { type, listeners: (Array.isArray(t.listeners) ? t.listeners : []).slice(0, 20).map((x) => trigger(x, depth + 1)).filter(Boolean) as Trigger[] };
   if (type === "github") return { type, repo: str(t.repo, 120), events: (Array.isArray(t.events) ? t.events : []).map((e) => str(e, 40)).slice(0, 10), ciBranch: str(t.ciBranch, 80) || undefined };
   return { type };
@@ -28,6 +30,13 @@ function run(v: unknown): Run | null {
   return { id: str(r.id, 80), trigger: str(r.trigger, 40) || undefined, startedAt, finishedAt: num(r.finishedAt), status: str(r.status, 40) || "?", detail: str(r.detail, 400) || undefined, errorKind: str(r.errorKind, 60) || undefined };
 }
 
+function lastRun(v: unknown): { status: string; at: number } | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  const at = num(r.at);
+  return at === null ? null : { status: str(r.status, 40) || "?", at };
+}
+
 /** Parses an untrusted sync body into a Snapshot, or an error string. */
 export function parseSnapshot(body: unknown, now: number): Snapshot | string {
   if (!body || typeof body !== "object") return "body";
@@ -38,7 +47,7 @@ export function parseSnapshot(body: unknown, now: number): Snapshot | string {
     const o = (x ?? {}) as Record<string, unknown>;
     if (!ID.test(str(o.id, 80))) return "bot.id";
     const avatar = str(o.avatar, 60_000);
-    bots.push({ id: str(o.id, 80), name: str(o.name, 80) || "Bot", description: str(o.description, 600), avatar: avatar.startsWith("data:image/") ? avatar : null });
+    bots.push({ id: str(o.id, 80), name: str(o.name, 80) || "Bot", description: str(o.description, 600), avatar: avatar.startsWith("data:image/") ? avatar : null, exportedAt: num(o.exportedAt) });
   }
   const routines: Routine[] = [];
   for (const x of b.routines.slice(0, 500)) {
@@ -54,6 +63,8 @@ export function parseSnapshot(body: unknown, now: number): Snapshot | string {
       provenance: str(o.provenance, 40) || undefined,
       createdAt: num(o.createdAt),
       lastRunAt: num(o.lastRunAt),
+      source: o.source === "export" ? "export" : "mirror",
+      lastRun: lastRun(o.lastRun),
       runs: (Array.isArray(o.runs) ? o.runs : []).map(run).filter(Boolean).sort((a, b) => b!.startedAt - a!.startedAt).slice(0, 30) as Run[],
     });
   }

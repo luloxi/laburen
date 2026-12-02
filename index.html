@@ -8,11 +8,11 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#111116" />
+    <meta name="theme-color" content="#0b0b0c" />
     <script>
       (function () {
         var q = new URLSearchParams(location.search).get("theme");
-        var t = q === "light" || q === "dark" ? q : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var t = q === "light" ? "light" : "dark";
         document.documentElement.dataset.theme = t;
       })();
     </script>

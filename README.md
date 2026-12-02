@@ -16,7 +16,7 @@ porque ambos viven en `lulox.com.ar`.
 
 - **Worker** (`worker/`): login con Google o con la cookie `lulox_sso` de Genki, rate limit por IP, snapshot en KV.
 - **UI** (`src/`): React + Vite, un carril por bot, cada rutina con disparador, estado, prompt y runs.
-- **Sync** (`scripts/sync.py`): lee el espejo de la flota en la compu (solo lectura) y lo sube a `/api/sync`.
+- **Sync** (`scripts/sync.py`): la fuente de verdad es `/workspace/laburen-data/<agentId>.json`, un export por bot (`{agentId, agentName, exportedAt, routines:[{id, name, state, trigger, cron, lastRun, prompt}]}`). `automation.json` queda solo de respaldo para los bots sin export, que se marcan «sin sincronizar». El `id` de cada rutina es el `routineSlug` de las acciones.
 
 ## Cambios (pausar, activar, editar prompt)
 

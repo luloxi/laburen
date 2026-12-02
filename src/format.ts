@@ -7,6 +7,8 @@ const isNum = (s: string) => /^\d+$/.test(s);
 
 /** Short Spanish reading of a 5-field cron; the raw value goes in the tooltip. */
 export function cronText(cron: string): string {
+  const ev = cron.trim().match(/^@every (\d+)([mhd])$/);
+  if (ev) return `Cada ${ev[1]} ${ev[2] === "m" ? "min" : ev[2] === "h" ? "h" : "días"}`;
   const f = cron.trim().split(/\s+/);
   if (f.length !== 5) return cron;
   const [m, h, dom, mon, dow] = f;
@@ -32,8 +34,13 @@ export function cronText(cron: string): string {
 
 export function triggerText(t: Trigger | null): string {
   if (!t) return "Sin disparador";
-  if (t.type === "cron") return cronText(String((t as { schedule?: string }).schedule ?? ""));
+  if (t.type === "cron") {
+    const c = t as { schedule?: string; label?: string };
+    const text = cronText(String(c.schedule ?? ""));
+    return text === c.schedule && c.label ? c.label : text;
+  }
   if (t.type === "webhook") return "Webhook";
+  if (t.type === "other") return (t as { label?: string }).label || "Otro";
   if (t.type === "github") {
     const g = t as { repo?: string; events?: string[] };
     return `${g.repo?.replace(/^[^/]+\//, "") ?? "GitHub"}${g.events?.length ? ` · ${g.events.join(", ")}` : ""}`;
@@ -47,7 +54,11 @@ export function triggerText(t: Trigger | null): string {
 
 export function triggerTip(t: Trigger | null): string {
   if (!t) return "";
-  if (t.type === "cron") return `cron ${(t as { schedule?: string }).schedule ?? ""}`;
+  if (t.type === "cron") {
+    const c = t as { schedule?: string; label?: string; tz?: string };
+    return [c.label, `cron ${c.schedule ?? ""}${c.tz ? ` (${c.tz})` : ""}`].filter(Boolean).join("\n");
+  }
+  if (t.type === "webhook" || t.type === "other") return (t as { label?: string }).label ?? "";
   if (t.type === "group") return (t as { listeners: Trigger[] }).listeners.map(triggerText).join("\n");
   return triggerText(t);
 }
@@ -69,4 +80,21 @@ export function duration(a: number, b?: number | null): string {
   if (!b) return "";
   const s = Math.max(0, Math.round((b - a) / 1000));
   return s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+}
+
+export const EXPORT_STALE_MS = 24 * 3600_000;
+
+/** A bot's data counts as current only with a recent export of its own. */
+export function botStale(exportedAt: number | null | undefined, now = Date.now()): boolean {
+  return !exportedAt || now - exportedAt > EXPORT_STALE_MS;
+}
+
+/** Lines that differ between two texts (common head and tail trimmed). */
+export function changedLines(a: string, b: string): number {
+  const x = a.split("\n"), y = b.split("\n");
+  let i = 0;
+  while (i < x.length && i < y.length && x[i] === y[i]) i++;
+  let j = 0;
+  while (j < x.length - i && j < y.length - i && x[x.length - 1 - j] === y[y.length - 1 - j]) j++;
+  return Math.max(x.length - i - j, y.length - i - j);
 }
