@@ -1,0 +1,27 @@
+{
+  "name": "laburen",
+  "private": true,
+  "type": "module",
+  "description": "Laburen: las rutinas de la flota de Grok Bot en un lienzo (parte de Genki)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "deploy": "vite build && wrangler deploy",
+    "test": "node --test tests/*.test.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "wrangler": "^4.170.0"
+  }
+}

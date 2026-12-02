@@ -1,0 +1,35 @@
+# Laburen
+
+Las rutinas de toda la flota de Grok Bot en un lienzo, parte de [Genki](https://genki.lulox.com.ar).
+Live: https://laburen.lulox.com.ar (solo la cuenta del dueño).
+
+- **Worker** (`worker/`): login con Google o con la cookie `lulox_sso` de Genki, rate limit por IP, snapshot en KV.
+- **UI** (`src/`): React + Vite, un carril por bot, cada rutina con disparador, estado, prompt y runs.
+- **Sync** (`scripts/sync.py`): lee el espejo de la flota en la compu (solo lectura) y lo sube a `/api/sync`.
+
+## Cambios (pausar, activar, editar prompt)
+
+Laburen no toca Grok Bot directo. La UI pide el cambio y el Worker hace un `POST` a una rutina webhook
+de Grok Bot (`WEBHOOK_URL`), cuyo bot dueño lo aplica. El pedido queda "pedido" hasta que el próximo
+sync lo refleja (o vence a las 48 h).
+
+```json
+{ "requestId": "uuid", "agentId": "…", "routineSlug": "…", "action": "pause|resume|update",
+  "prompt": "solo en update", "requestedAt": "ISO-8601", "requestedBy": "email", "source": "laburen" }
+```
+
+Headers: `Authorization: Bearer <WEBHOOK_KEY>`, `X-Automation-Key: <WEBHOOK_KEY>`,
+`X-Laburen-Signature: t=<ms>,v1=<hex HMAC-SHA256(WEBHOOK_KEY, "<t>.<raw body>")>`. Timeout 8 s, un intento.
+
+## Secretos (`wrangler secret put`)
+
+`SESSION_SECRET`, `LULOX_SSO_SECRET` (el de Genki), `SYNC_TOKEN`, `WEBHOOK_URL`, `WEBHOOK_KEY`.
+
+## Desarrollo
+
+```sh
+pnpm install
+pnpm test            # lógica del Worker y lectura de crons
+pnpm build && pnpm exec wrangler dev
+python3 scripts/sync.py --dry-run
+```

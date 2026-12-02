@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "laburen",
+  "main": "worker/index.ts",
+  "account_id": "124b4210ff80c15610ed109083a5cf95",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "routes": [{ "pattern": "laburen.lulox.com.ar", "custom_domain": true }],
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "KV", "id": "69c233a280704dbd82433bf68637cbb1" }],
+  "ratelimits": [
+    { "name": "RL", "namespace_id": "2101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LOGIN_RL", "namespace_id": "2102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    // Public OAuth client id (same as Genki). https://laburen.lulox.com.ar must be an Authorized JavaScript origin.
+    "GOOGLE_CLIENT_ID": "106402432160-i1q0lfebt170j48q29gtdn3irlk82j3u.apps.googleusercontent.com",
+    "ALLOWED_EMAILS": "lucianoolivabianco@gmail.com"
+  },
+  // Secrets (wrangler secret put, never in the repo): SESSION_SECRET, LULOX_SSO_SECRET (same as Genki),
+  // SYNC_TOKEN (box sync), WEBHOOK_URL + WEBHOOK_KEY (Grok Bot webhook routine and its sender key).
+  "observability": { "enabled": true }
+}
