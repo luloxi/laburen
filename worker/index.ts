@@ -3,7 +3,7 @@
  * sync uploads, and change requests sent to a Grok Bot webhook routine.
  */
 import type { Pending, Snapshot, State } from "../src/types.ts";
-import { parseAction, parseSnapshot, reconcile, sameString, signature } from "./logic.ts";
+import { ipKey, parseAction, parseSnapshot, reconcile, sameString, signature } from "./logic.ts";
 
 type Env = {
   ASSETS: Fetcher;
@@ -115,7 +115,7 @@ async function sendWebhook(env: Env, body: Record<string, unknown>): Promise<boo
 
 async function api(req: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname;
-  const ip = req.headers.get("cf-connecting-ip") ?? "local";
+  const ip = ipKey(req.headers.get("cf-connecting-ip"));
 
   // The box uploads the fleet mirror here (bearer token, not a user session).
   if (path === "/api/sync" && req.method === "POST") {

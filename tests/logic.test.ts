@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAction, parseSnapshot, reconcile, signature, PENDING_TTL } from "../worker/logic.ts";
+import { ipKey, parseAction, parseSnapshot, reconcile, signature, PENDING_TTL } from "../worker/logic.ts";
 import { cronText } from "../src/format.ts";
 import type { Snapshot } from "../src/types.ts";
 
@@ -48,4 +48,11 @@ test("cronText reads the common shapes", () => {
   assert.equal(cronText("*/10 * * * *"), "Cada 10 min");
   assert.equal(cronText("0 9 * * 1-5"), "Días hábiles 09:00");
   assert.equal(cronText("weird"), "weird");
+});
+
+test("ipKey groups IPv6 by /64 and keeps IPv4", () => {
+  assert.equal(ipKey("203.0.113.9"), "203.0.113.9");
+  assert.equal(ipKey("2a09:bac5:9b:3adc::5dd:61"), "2a09:bac5:9b:3adc");
+  assert.equal(ipKey("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(ipKey(null), "local");
 });

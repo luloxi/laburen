@@ -100,3 +100,13 @@ export function sameString(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+
+/** Rate-limit key: the IPv4 address, or the /64 of an IPv6 one (one household or host). */
+export function ipKey(ip: string | null): string {
+  if (!ip) return "local";
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const parts = head.split(":").filter(Boolean);
+  const fill = tail ? 8 - parts.length - tail.split(":").length : 8 - parts.length;
+  return [...parts, ...Array(Math.max(0, fill)).fill("0"), ...(tail ? tail.split(":") : [])].slice(0, 4).join(":").toLowerCase();
+}
