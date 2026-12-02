@@ -3,6 +3,17 @@
 Las rutinas de toda la flota de Grok Bot en un lienzo, parte de [Genki](https://genki.lulox.com.ar).
 Live: https://laburen.lulox.com.ar (solo la cuenta del dueño).
 
+## Acceso
+
+Solo `lucianoolivabianco@gmail.com`. Las lecturas (`/api/state`) y los cambios (`/api/action`)
+piden una sesión verificada: login con Google o la cookie `lulox_sso` de Genki
+(`Domain=.lulox.com.ar`, SameSite=Lax, firma HMAC y vencimiento). Sin sesión: 401.
+Con otra cuenta: 403. El sync usa únicamente `SYNC_TOKEN`.
+
+Los POST de la UI llevan `X-Laburen: 1` y el Worker exige Origin del mismo sitio
+(protección CSRF, además de SameSite=Lax). Lax alcanza para el iframe de Genki
+porque ambos viven en `lulox.com.ar`.
+
 - **Worker** (`worker/`): login con Google o con la cookie `lulox_sso` de Genki, rate limit por IP, snapshot en KV.
 - **UI** (`src/`): React + Vite, un carril por bot, cada rutina con disparador, estado, prompt y runs.
 - **Sync** (`scripts/sync.py`): lee el espejo de la flota en la compu (solo lectura) y lo sube a `/api/sync`.

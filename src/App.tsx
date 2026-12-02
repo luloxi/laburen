@@ -15,7 +15,14 @@ const inFrame = (() => {
 })();
 
 async function call<T>(path: string, body?: unknown): Promise<{ status: number; data: T }> {
-  const res = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const headers: Record<string, string> = { "x-laburen": "1" };
+  const init: RequestInit = { credentials: "same-origin", headers };
+  if (body !== undefined) {
+    headers["content-type"] = "application/json";
+    init.method = "POST";
+    init.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, init);
   return { status: res.status, data: (await res.json().catch(() => ({}))) as T };
 }
 
